@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Dashboard Lingkungan Jawa Timur</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:#0c1117;
+  color:#e2e8f0;
+}
+
+header{
+  background:linear-gradient(135deg,#0f2027 0%,#203a43 50%,#2c5364 100%);
+  padding:2rem;
+}
+
+.header-badge{
+  display:inline-block;
+  font-size:.7rem;
+  color:#34d399;
+  border:1px solid #34d39950;
+  padding:4px 10px;
+  border-radius:999px;
+  margin-bottom:10px;
+}
+
+h1{
+  font-size:2rem;
+  margin-bottom:6px;
+}
+
+.subtitle{
+  color:#94a3b8;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:1rem;
+  padding:1.5rem;
+}
+
+.stat-card{
+  background:#111827;
+  border-radius:12px;
+  padding:1.2rem;
+}
+
+.stat-card h2{
+  font-size:2rem;
+  margin-bottom:5px;
+}
+
+.tabs{
+  display:flex;
+  gap:10px;
+  padding:1rem 1.5rem;
+  flex-wrap:wrap;
+}
+
+.tab{
+  background:#111827;
+  color:#94a3b8;
+  border:none;
+  padding:10px 18px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.tab.active{
+  background:#34d399;
+  color:#000;
+  font-weight:700;
+}
+
+.content{
+  padding:1.5rem;
+}
+
+.panel{
+  background:#111827;
+  border-radius:12px;
+  padding:1.5rem;
+  margin-bottom:1.5rem;
+}
+
+.panel h2{
+  margin-bottom:1rem;
+}
+
+.bar-row{
+  display:grid;
+  grid-template-columns:30px 220px 1fr 100px;
+  gap:10px;
+  align-items:center;
+  margin-bottom:10px;
+}
+
+.bar-track{
+  height:20px;
+  background:#1f2937;
+  border-radius:999px;
+  overflow:hidden;
+}
+
+.bar-fill{
+  height:100%;
+  border-radius:999px;
+}
+
+.green{
+  background:linear-gradient(90deg,#059669,#34d399);
+}
+
+.blue{
+  background:linear-gradient(90deg,#2563eb,#60a5fa);
+}
+
+.brown{
+  background:linear-gradient(90deg,#b45309,#fbbf24);
+}
+
+footer{
+  text-align:center;
+  padding:2rem;
+  color:#64748b;
+}
+
+@media(max-width:768px){
+
+  .bar-row{
+    grid-template-columns:25px 1fr;
+  }
+
+  .bar-track{
+    grid-column:1 / -1;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-badge">JAWA TIMUR</div>
+  <h1>Dashboard Lingkungan & Bencana</h1>
+  <p class="subtitle">
+    Kehilangan Tutupan Pohon 2025 · Kejadian Banjir & Longsor
+  </p>
+</header>
+
+<section class="stats">
+  <div class="stat-card">
+    <div>🌳 Tutupan Pohon Hilang</div>
+    <h2 id="totalPohon"></h2>
+    <small>hektar</small>
+  </div>
+
+  <div class="stat-card">
+    <div>🌊 Total Banjir</div>
+    <h2 id="totalBanjir"></h2>
+    <small>kejadian</small>
+  </div>
+
+  <div class="stat-card">
+    <div>⛰️ Total Longsor</div>
+    <h2 id="totalLongsor"></h2>
+    <small>kejadian</small>
+  </div>
+</section>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="pohon">Tutupan Pohon</button>
+  <button class="tab" data-tab="banjir">Banjir</button>
+  <button class="tab" data-tab="longsor">Longsor</button>
+</nav>
+
+<main class="content" id="content"></main>
+
+<footer>
+  Data Dashboard Jawa Timur 2025
+</footer>
+
+<script>
+const pohonData = [
+  { nama:"Kab. Banyuwangi", luas:21000 },
+  { nama:"Kab. Jember", luas:17000 },
+  { nama:"Kab. Malang", luas:11000 },
+  { nama:"Kab. Bondowoso", luas:5900 },
+  { nama:"Kab. Bojonegoro", luas:5600 }
+];
+
+const banjirData = [
+  { nama:"Kab. Pasuruan", total:37 },
+  { nama:"Kab. Jember", total:23 },
+  { nama:"Kota Pasuruan", total:22 },
+  { nama:"Kab. Probolinggo", total:19 },
+  { nama:"Kab. Mojokerto", total:15 }
+];
+
+const longsorData = [
+  { nama:"Kab. Pacitan", total:53 },
+  { nama:"Kota Batu", total:43 },
+  { nama:"Kab. Ponorogo", total:40 },
+  { nama:"Kab. Pasuruan", total:36 },
+  { nama:"Kab. Malang", total:34 }
+];
+
+function fmt(n){
+  return n.toLocaleString("id-ID");
+}
+
+document.getElementById("totalPohon").innerText =
+  fmt(pohonData.reduce((s,d)=>s+d.luas,0));
+
+document.getElementById("totalBanjir").innerText =
+  fmt(banjirData.reduce((s,d)=>s+d.total,0));
+
+document.getElementById("totalLongsor").innerText =
+  fmt(longsorData.reduce((s,d)=>s+d.total,0));
+
+const content = document.getElementById("content");
+
+function renderBars(data,color,labelKey,valueKey,maxVal,suffix){
+
+  return `
+    <div class="panel">
+      <h2>${labelKey}</h2>
+
+      ${data.map((d,i)=>`
+
+        <div class="bar-row">
+
+          <div>${i+1}</div>
+
+          <div>${d.nama}</div>
+
+          <div class="bar-track">
+            <div
+              class="bar-fill ${color}"
+              style="width:${(d[valueKey]/maxVal)*100}%">
+            </div>
+          </div>
+
+          <div>${fmt(d[valueKey])} ${suffix}</div>
+
+        </div>
+
+      `).join("")}
+
+    </div>
+  `;
+}
+
+function renderTab(tab){
+
+  if(tab==="pohon"){
+    content.innerHTML = renderBars(
+      pohonData,
+      "green",
+      "🌳 Kehilangan Tutupan Pohon",
+      "luas",
+      21000,
+      "ha"
+    );
+  }
+
+  if(tab==="banjir"){
+    content.innerHTML = renderBars(
+      banjirData,
+      "blue",
+      "🌊 Kejadian Banjir",
+      "total",
+      37,
+      "x"
+    );
+  }
+
+  if(tab==="longsor"){
+    content.innerHTML = renderBars(
+      longsorData,
+      "brown",
+      "⛰️ Kejadian Longsor",
+      "total",
+      53,
+      "x"
+    );
+  }
+}
+
+renderTab("pohon");
+
+document.querySelectorAll(".tab").forEach(btn=>{
+
+  btn.addEventListener("click",()=>{
+
+    document.querySelectorAll(".tab")
+      .forEach(t=>t.classList.remove("active"));
+
+    btn.classList.add("active");
+
+    renderTab(btn.dataset.tab);
+  });
+
+});
+</script>
+
+</body>
+</html>
